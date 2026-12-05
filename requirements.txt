@@ -1,0 +1,5 @@
+av==16.1.0
+huggingface-hub==1.27.0
+msvc-runtime==14.44.35112; sys_platform == "win32"
+numpy==1.26.4
+soundfile==0.14.0

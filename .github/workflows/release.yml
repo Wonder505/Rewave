@@ -1,0 +1,39 @@
+name: release
+
+# Push a tag such as v1.1.0 to build Rewave-Setup.exe and attach it to a
+# draft release. Review the notes, then press "Publish release": from that
+# moment installed copies of Rewave offer the update.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Tag matches STUDIO_VERSION
+        shell: pwsh
+        run: |
+          $state = Get-Content -LiteralPath look2hear/studio_state.py -Raw
+          if ($state -notmatch 'STUDIO_VERSION = "([0-9.]+)"') { throw 'STUDIO_VERSION not found.' }
+          $version = $Matches[1]
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME does not match STUDIO_VERSION $version." }
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build the installer
+        shell: pwsh
+        run: ./installer/build.ps1 -Version $env:VERSION -OutputDir dist
+
+      - name: Draft the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME dist/Rewave-Setup.exe --draft --title "Rewave $env:VERSION" --generate-notes

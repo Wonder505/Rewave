@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+/output.wav
+/desktop/bin/
+/desktop/obj/
+/dist/
+/.playwright-mcp/
+# Apollo's demo recording: the rights to its music are unconfirmed, so it stays local.
+/asserts/
+*.part

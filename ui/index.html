@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Rewave</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="app" id="app-shell">
+    <nav class="rail" aria-label="Разделы Rewave">
+      <button class="rail-logo" data-view="studio" aria-label="Rewave — студия" title="Rewave"><span data-icon="logo"></span></button>
+      <div class="rail-nav">
+        <button class="rail-button" data-view="studio" aria-label="Студия" title="Студия · Ctrl+1" aria-current="page"><span data-icon="wave"></span></button>
+        <button class="rail-button" data-view="queue" aria-label="Очередь" title="Очередь · Ctrl+2"><span data-icon="stack"></span><span id="queue-count" class="badge" hidden></span></button>
+        <button class="rail-button rail-add" id="add-files" aria-label="Добавить файлы" title="Добавить файлы · Ctrl+O"><span data-icon="plus"></span></button>
+        <button class="rail-button" data-view="history" aria-label="История" title="История · Ctrl+3"><span data-icon="clock"></span></button>
+        <button class="rail-button" data-view="settings" aria-label="Настройки" title="Настройки · Ctrl+4"><span data-icon="settings"></span><span id="settings-dot" class="dot" hidden></span></button>
+      </div>
+      <div class="rail-foot">
+        <button class="rail-button" id="support-open" aria-label="Поддержать автора" title="Поддержать автора"><span data-icon="heart"></span></button>
+        <button class="rail-button" id="shortcuts-open" aria-label="Горячие клавиши" title="Горячие клавиши · ?"><span data-icon="keyboard"></span></button>
+      </div>
+    </nav>
+
+    <main class="stage">
+      <header class="topbar">
+        <div class="topbar-side"></div>
+        <h1 id="view-title">Студия</h1>
+        <div class="topbar-side end">
+          <button class="engine-chip" id="engine-chip" title="Открыть настройки движка" hidden><span class="engine-dot" data-ready="false"></span><span id="engine-device"></span></button>
+        </div>
+      </header>
+
+      <div class="card" id="card">
+        <button class="update-pill" id="update-pill" hidden><span data-icon="arrow-up"></span><span id="update-pill-text"></span></button>
+        <section id="studio" class="view studio" aria-label="Студия">
+          <div class="empty-state" id="drop-empty">
+            <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <h2>Верните звуку детали</h2>
+            <p>Перетащите MP3, WAV, FLAC или M4A. Apollo восстановит то, что срезало сжатие, — прямо на вашем компьютере.</p>
+            <div class="empty-actions">
+              <button id="choose-files" class="pill ink"><span data-icon="plus"></span>Выбрать файлы</button>
+              <button id="use-example" class="pill" hidden>Открыть пример</button>
+            </div>
+            <p class="hint"><kbd>Ctrl</kbd><kbd>O</kbd> добавить файлы · <kbd>?</kbd> все сочетания</p>
+          </div>
+
+          <div class="track" id="track-work" hidden>
+            <header class="post-head">
+              <span class="art" id="track-art" aria-hidden="true"></span>
+              <div class="post-title"><h2 id="track-name"></h2><p id="track-meta"></p></div>
+              <div class="segmented" id="analysis-tabs" role="group" aria-label="Режим анализа" hidden>
+                <button data-analysis="spectrum" aria-pressed="true">Спектр</button><button data-analysis="changes" aria-pressed="false">Изменения</button>
+              </div>
+            </header>
+
+            <div class="panel" id="graph">
+              <div class="panel-bar">
+                <span id="plot-label">Аудиоволна</span>
+                <div class="segmented small" id="split-modes" role="group" aria-label="Вид спектрограммы" hidden>
+                  <button data-split="split" aria-pressed="true">Шторка</button><button data-split="before" aria-pressed="false">До</button><button data-split="after" aria-pressed="false">После</button>
+                </div>
+              </div>
+              <div class="graph-content" id="graph-content">
+                <div class="y-axis" id="y-axis" aria-hidden="true"><span>1</span><span>0</span><span>−1</span></div>
+                <div class="plot" id="plot">
+                  <canvas id="studio-canvas" aria-label="Аудиоволна и спектрограмма трека"></canvas>
+                  <div id="split-line" class="split-line" aria-hidden="true" hidden><span data-icon="split"></span></div>
+                  <input id="split-position" class="invisible-range" type="range" min="0" max="100" value="50" aria-label="Положение шторки спектрограммы" hidden>
+                  <div class="plot-labels" id="plot-labels" hidden><span>До</span><span>После</span></div>
+                </div>
+                <div class="x-axis" id="x-axis" aria-hidden="true"><span>0:00</span><span>0:00</span></div>
+                <div class="scale" id="db-scale" hidden><span>−90</span><i></i><span>−12 дБ</span></div>
+              </div>
+              <button class="analysis-summary" id="analysis-summary" hidden><span id="analysis-summary-text"></span><span data-icon="forward"></span></button>
+              <div class="insights" id="insights" hidden>
+                <div class="insight-copy">
+                  <strong>Изменение энергии по частотам</strong>
+                  <p>Разница в дБ показывает, где Apollo изменил сигнал. SI-SDR измеряет точность относительно чистого эталона.</p>
+                </div>
+                <div class="band-list" id="bands"></div>
+                <h3>Участки с наибольшими изменениями</h3>
+                <div class="changes-list" id="changes"></div>
+                <div class="reference-row">
+                  <div><strong>Сравнение с эталоном</strong><p id="reference-detail">Выберите чистый WAV с тем же началом, длиной и числом каналов, 44,1 кГц.</p></div>
+                  <button class="pill" id="reference-button">Выбрать эталон</button>
+                  <input id="reference-picker" type="file" accept=".wav" hidden>
+                </div>
+              </div>
+            </div>
+
+            <div class="stats" id="metrics" hidden>
+              <div><span>Формат</span><strong id="metric-format">—</strong></div>
+              <div><span>Частота</span><strong id="metric-rate">—</strong></div>
+              <div><span>Пик сигнала</span><strong id="metric-peak">—</strong></div>
+            </div>
+
+            <footer class="track-foot">
+              <div class="job-status" aria-live="polite">
+                <div class="status-line"><span id="job-label">Готово к обработке</span><strong id="job-percent"></strong></div>
+                <progress id="job-meter" max="100" value="0" aria-label="Ход восстановления" hidden></progress>
+                <div class="telemetry" id="telemetry" hidden><span id="job-chunk"></span><span id="job-speed"></span><span id="job-vram"></span><span id="job-eta"></span></div>
+                <p id="job-detail" class="muted" hidden></p>
+              </div>
+              <div class="actions">
+                <button id="preview" class="pill">Фрагмент</button>
+                <button id="restore" class="pill ink"><span data-icon="sparkle"></span><span id="restore-label">Улучшить</span></button>
+                <button id="cancel" class="pill" hidden>Отменить</button>
+                <a id="download" class="pill ink" hidden><span data-icon="download"></span>Сохранить</a>
+              </div>
+            </footer>
+          </div>
+        </section>
+
+        <section id="queue" class="view feed" aria-label="Очередь" hidden>
+          <div class="feed-head">
+            <div><strong id="queue-title">Очередь</strong><p id="queue-info"></p></div>
+            <button id="run-queue" class="pill ink"><span data-icon="sparkle"></span>Улучшить всё</button>
+          </div>
+          <div class="feed-list" id="queue-list"></div>
+        </section>
+
+        <section id="history" class="view feed" aria-label="История" hidden>
+          <div class="feed-head">
+            <label class="search"><span data-icon="search"></span><input id="history-search" type="search" placeholder="Поиск по истории" autocomplete="off" spellcheck="false" aria-label="Поиск по истории"></label>
+          </div>
+          <div class="feed-list" id="history-list"></div>
+        </section>
+
+        <section id="settings" class="view settings" aria-label="Настройки" hidden>
+          <div class="settings-scroll" id="settings-content"></div>
+        </section>
+      </div>
+    </main>
+
+    <section class="player" id="player" aria-label="Плеер">
+      <span class="art small" id="player-art" aria-hidden="true"></span>
+      <div class="player-track"><strong id="player-name">Трек не выбран</strong><small id="player-meta">—</small></div>
+      <button id="play" class="play" aria-label="Воспроизвести" disabled></button>
+      <div class="player-position">
+        <span id="elapsed">0:00</span>
+        <div class="player-wave"><canvas id="dock-wave" aria-hidden="true"></canvas><input id="seek" class="invisible-range" type="range" min="0" max="1" step="0.01" value="0" aria-label="Позиция воспроизведения" disabled></div>
+        <span id="duration">0:00</span>
+      </div>
+      <div class="segmented ab" role="group" aria-label="Сравнение A/B">
+        <button id="original-side" aria-pressed="true" title="Оригинал · клавиша A"><b>A</b>Оригинал</button><button id="restored-side" aria-pressed="false" title="Результат Rewave · клавиша B" disabled><b>B</b>Rewave</button>
+      </div>
+      <canvas id="fft" class="viz" aria-label="Спектр в реальном времени"></canvas>
+      <audio id="original-audio" preload="metadata"></audio>
+      <audio id="restored-audio" preload="metadata"></audio>
+    </section>
+  </div>
+
+  <div class="drop-overlay" aria-hidden="true">
+    <div class="drop-card"><span data-icon="plus"></span><strong>Отпустите, чтобы добавить</strong><small>WAV, MP3, FLAC или M4A</small></div>
+  </div>
+  <input id="file-picker" type="file" accept=".wav,.mp3,.m4a,.flac" multiple hidden>
+  <div id="toast" class="toast" role="status" hidden><span id="toast-text"></span><button id="toast-action" hidden></button></div>
+  <dialog id="dialog" class="sheet" aria-labelledby="dialog-title">
+    <form method="dialog" class="sheet-close"><button class="icon-button" value="close" aria-label="Закрыть"><span data-icon="close"></span></button></form>
+    <h2 id="dialog-title"></h2>
+    <div id="dialog-body" class="sheet-body"></div>
+  </dialog>
+</body>
+</html>
